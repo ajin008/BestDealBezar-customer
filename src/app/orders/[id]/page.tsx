@@ -27,6 +27,8 @@ import { useOrder } from "@/hooks/useOrders";
 import { formatPrice, formatDateTime } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import Skeleton from "@/components/ui/Skeleton";
+import ReturnSection from "@/components/order/ReturnSection";
+import OrderSuccessCelebration from "@/components/order/OrderSuccessCelebration";
 
 // ── Status Step ───────────────────────────────────────────────
 function StatusStep({
@@ -293,6 +295,8 @@ function OrderDetailContent() {
 
   return (
     <div className="container-app py-4 pb-24 md:pb-8">
+      {isSuccess && <OrderSuccessCelebration />}
+
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <Link
@@ -321,7 +325,7 @@ function OrderDetailContent() {
         {/* Success banner */}
         {isSuccess && (
           <div
-            className="p-4 rounded-2xl flex items-center gap-3"
+            className="bdb-success-pop p-4 rounded-2xl flex items-center gap-3"
             style={{
               backgroundColor: "var(--color-brand-50)",
               border: "1.5px solid var(--color-brand-200)",
@@ -530,11 +534,30 @@ function OrderDetailContent() {
               className="text-xs font-bold px-2 py-0.5 rounded-full"
               style={{
                 backgroundColor:
-                  order.payment_status === "paid" ? "#f0fdf4" : "#fffbe6",
-                color: order.payment_status === "paid" ? "#16a34a" : "#d97706",
+                  order.payment_status === "paid"
+                    ? "#f0fdf4"
+                    : order.payment_status === "refunded"
+                    ? "#eff6ff"
+                    : order.payment_status === "failed"
+                    ? "#fef2f2"
+                    : "#fffbe6",
+                color:
+                  order.payment_status === "paid"
+                    ? "#16a34a"
+                    : order.payment_status === "refunded"
+                    ? "#1d4ed8"
+                    : order.payment_status === "failed"
+                    ? "#dc2626"
+                    : "#d97706",
               }}
             >
-              {order.payment_status === "paid" ? "Paid" : "Payment Pending"}
+              {order.payment_status === "paid"
+                ? "Paid"
+                : order.payment_status === "refunded"
+                ? "Refunded"
+                : order.payment_status === "failed"
+                ? "Payment Failed"
+                : "Payment Pending"}
             </span>
           </div>
 
@@ -573,6 +596,9 @@ function OrderDetailContent() {
               </div>
             )}
         </div>
+
+        {/* Returns & refunds */}
+        <ReturnSection order={order} />
 
         {/* Cancel order — only for pending orders */}
         {order.status === "pending" && (

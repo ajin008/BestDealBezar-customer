@@ -168,6 +168,26 @@ export const ORDERS_PER_PAGE = 10;
 export const MAX_CART_QUANTITY = 99;
 export const CART_STORAGE_KEY = "bestdealbazar_cart";
 
+// ── Returns / Refunds ────────────────────────────────────────
+export const RETURN_WINDOW_DAYS = 7;
+
+export const RETURN_REASON_LABELS = {
+  damaged: "Item arrived damaged",
+  wrong_item: "Wrong item delivered",
+  missing_item: "Item missing from order",
+} as const;
+
+export type ReturnReasonType = keyof typeof RETURN_REASON_LABELS;
+
+export const RETURN_STATUS_LABELS = {
+  requested: "Requested",
+  approved: "Approved",
+  rejected: "Rejected",
+  refunded: "Refunded",
+} as const;
+
+export type ReturnStatus = keyof typeof RETURN_STATUS_LABELS;
+
 // ── Auth ─────────────────────────────────────────────────────
 export const OTP_LENGTH = 6;
 export const OTP_EXPIRY_MINUTES = 10;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   ShoppingBag,
@@ -36,9 +36,27 @@ export default function Navbar() {
   const { itemCount, subtotal } = useCart();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [cartPulse, setCartPulse] = useState(false);
+  const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
+
+  // Pulse the bag icon/badge whenever a product is added to cart
+  useEffect(() => {
+    function handleCartAdded() {
+      setCartPulse(false);
+      requestAnimationFrame(() => setCartPulse(true));
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+      pulseTimer.current = setTimeout(() => setCartPulse(false), 520);
+    }
+
+    window.addEventListener("bdb:cart-added", handleCartAdded);
+    return () => {
+      window.removeEventListener("bdb:cart-added", handleCartAdded);
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+    };
+  }, []);
 
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
@@ -98,7 +116,9 @@ export default function Navbar() {
               <Link
                 href={ROUTES.cart}
                 aria-label="Shopping bag"
-                className="relative inline-flex items-center justify-center gap-1.5 h-8 md:h-9 px-2.5 md:px-3 rounded-lg bg-[#f4f3ef] hover:bg-[#eae8e1] text-[#061b49] transition-colors"
+                className={`relative inline-flex items-center justify-center gap-1.5 h-8 md:h-9 px-2.5 md:px-3 rounded-lg bg-[#f4f3ef] hover:bg-[#eae8e1] text-[#061b49] transition-colors ${
+                  cartPulse ? "bdb-badge-pulse" : ""
+                }`}
               >
                 <ShoppingBag size={15} strokeWidth={2} />
                 {mounted && itemCount > 0 ? (
@@ -186,7 +206,11 @@ export default function Navbar() {
                 {active && (
                   <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-[#061b49]" />
                 )}
-                <div className="relative flex items-center justify-center h-6 w-6">
+                <div
+                  className={`relative flex items-center justify-center h-6 w-6 ${
+                    isCart && cartPulse ? "bdb-badge-pulse" : ""
+                  }`}
+                >
                   <Icon size={18} strokeWidth={active ? 2.3 : 1.75} />
                   {isCart && mounted && itemCount > 0 && (
                     <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#2a66f4] text-white text-[9px] font-bold flex items-center justify-center tabular-nums leading-none">

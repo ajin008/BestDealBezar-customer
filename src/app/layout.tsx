@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import AnnouncementBar from "@/components/ui/AnnouncementBar";
 import AuthModal from "@/components/layout/AuthModal";
+import CartToast from "@/components/cart/CartToast";
 
 const BASE_URL = "https://www.bestdealbazar.com";
 
@@ -146,6 +147,7 @@ export default function RootLayout({
           <main className="flex-1 w-full pb-24 md:pb-0">{children}</main>
           <Footer />
           <AuthModal />
+          <CartToast />
         </AuthProvider>
       </body>
     </html>

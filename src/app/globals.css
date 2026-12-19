@@ -167,3 +167,131 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* ── Delightful micro-interactions ─────────────────────────── */
+
+@keyframes bdb-toast-life {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  9% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+@keyframes bdb-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bdb-badge-pulse {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bdb-count-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bdb-success-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bdb-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bdb-x, 0px), 105vh, 0)
+      rotate(var(--bdb-r, 540deg));
+  }
+}
+
+.bdb-toast-anim {
+  animation: bdb-toast-life 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bdb-pop {
+  animation: bdb-pop 0.32s ease-out;
+}
+
+.bdb-badge-pulse {
+  animation: bdb-badge-pulse 0.45s ease-out;
+}
+
+.bdb-count-bump {
+  animation: bdb-count-bump 0.28s ease-out;
+}
+
+.bdb-success-pop {
+  animation: bdb-success-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bdb-confetti-piece {
+  position: absolute;
+  top: -18px;
+  animation: bdb-confetti-fall var(--bdb-dur, 2.4s)
+    cubic-bezier(0.2, 0.6, 0.4, 1) var(--bdb-delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdb-toast-anim,
+  .bdb-pop,
+  .bdb-badge-pulse,
+  .bdb-count-bump,
+  .bdb-success-pop,
+  .bdb-confetti-piece {
+    animation: none !important;
+  }
+}

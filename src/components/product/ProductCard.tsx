@@ -6,6 +6,7 @@
 
 "use client";
 
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Package, Plus, Minus } from "lucide-react";
@@ -36,6 +37,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   const inCart = isInCart(product.id);
   const atMaxStock = cartQty >= product.stock_quantity;
 
+  const [justAdded, setJustAdded] = useState(false);
+  const popTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   function handleAdd(e: React.MouseEvent) {
     e.stopPropagation();
     if (outOfStock || atMaxStock) return;
@@ -48,6 +52,12 @@ export default function ProductCard({ product }: ProductCardProps) {
       selling_price: product.selling_price,
       stock_quantity: product.stock_quantity,
     });
+
+    // Small pop/bump feedback on the cart stepper
+    setJustAdded(false);
+    requestAnimationFrame(() => setJustAdded(true));
+    if (popTimer.current) clearTimeout(popTimer.current);
+    popTimer.current = setTimeout(() => setJustAdded(false), 420);
   }
 
   function handleDecrement(e: React.MouseEvent) {
@@ -168,7 +178,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           {!outOfStock ? (
             inCart ? (
               <div
-                className="inline-flex items-center h-8 rounded-lg bg-[#061b49] text-white shadow-2xs overflow-hidden flex-shrink-0"
+                className={`inline-flex items-center h-8 rounded-lg bg-[#061b49] text-white shadow-2xs overflow-hidden flex-shrink-0 ${
+                  justAdded ? "bdb-pop" : ""
+                }`}
                 aria-label={`Quantity for ${product.name}`}
               >
                 <button
@@ -179,7 +191,11 @@ export default function ProductCard({ product }: ProductCardProps) {
                 >
                   <Minus size={12} strokeWidth={2.2} />
                 </button>
-                <span className="min-w-[22px] px-1 text-center text-xs font-bold tabular-nums select-none">
+                <span
+                  className={`inline-block min-w-[22px] px-1 text-center text-xs font-bold tabular-nums select-none ${
+                    justAdded ? "bdb-count-bump" : ""
+                  }`}
+                >
                   {cartQty}
                 </span>
                 <button

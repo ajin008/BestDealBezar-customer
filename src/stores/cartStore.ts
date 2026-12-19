@@ -31,6 +31,10 @@ export const useCartStore = create<CartState>()(
       items: [],
 
       addItem: (newItem) => {
+        const alreadyInCart = get().items.some(
+          (i) => i.product_id === newItem.product_id
+        );
+
         set((state) => {
           const existing = state.items.find(
             (i) => i.product_id === newItem.product_id
@@ -53,6 +57,19 @@ export const useCartStore = create<CartState>()(
             items: [...state.items, { ...newItem, quantity: 1 }],
           };
         });
+
+        // Notify UI (toast + cart badge pulse) when an item is added/updated
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("bdb:cart-added", {
+              detail: {
+                name: newItem.name,
+                image_url: newItem.image_url,
+                incremented: alreadyInCart,
+              },
+            })
+          );
+        }
       },
 
       removeItem: (productId) => {
